@@ -26,7 +26,7 @@ This means you can work side by side with the model as if it were installed on y
 - Linux with `systemd-nspawn`/`machinectl`, and a kernel with idmapped mounts
 - Multi-user Nix (the daemon)
 - A Wayland compositor with `security-context-v1` (KWin, GNOME, sway, Hyprland, ...)
-- PipeWire with **WirePlumber ≥ 0.5.19**
+- PipeWire with WirePlumber ≥ 0.5.19
 
 ## Usage
 
