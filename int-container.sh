@@ -50,17 +50,13 @@ as_user_bg() {
   helper_pids+=($!)
 }
 
-for f in create sound; do
+for f in create wayland sound; do
   # shellcheck source=/dev/null
   source "$SRC/lib/$f.sh"
 done
 
 start() {
   [[ -d $ROOT ]] || die "run '$0 create' first"
-  local wl=${WAYLAND_SOCK:-} s
-  if [[ -z $wl ]]; then
-    for s in "$RT"/wayland-[0-9]*; do [[ -S $s ]] && { wl=${s##*/}; break; }; done
-  fi
 
   local args=(
     --machine="$NAME" --directory="$ROOT"
@@ -83,18 +79,7 @@ start() {
   as_user mkdir -m 700 "$sockdir"
   trap cleanup_helpers EXIT
 
-  # Wayland: a NEW socket with a security context (not a proxy). The
-  # compositor hides privileged protocols from its clients.
-  if [[ -n $wl && -S $RT/$wl ]]; then
-    as_user_bg env WAYLAND_DISPLAY="$wl" "$PROF_BASE/base/bin/wl-security-context" \
-      -s "$sockdir/wayland-0" -e "${SECCTX_ENGINE:-org.int-container}" -a "int-container.$NAME" -i "$NAME"
-    wait_for "$sockdir/wayland-0" "${helper_pids[-1]}" \
-      || die "no restricted Wayland socket (compositor lacks security-context-v1?)"
-    args+=(--bind-ro="$sockdir/wayland-0:/run/user/$HOST_UID/wayland-0:idmap")
-  else
-    warn "no Wayland socket in $RT (set WAYLAND_SOCK=...); no GUI"
-  fi
-
+  start_wayland
   start_sound
 
   if [[ ${WITH_GPU:-1} == 1 && -d /dev/dri ]]; then
