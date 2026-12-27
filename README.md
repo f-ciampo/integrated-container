@@ -1,6 +1,6 @@
 # Desktop-integrated sandbox containers
 
-> **⚠️ Very early development. Use it for testing only.**
+> **⚠️ TOOL IN EARLY DEVELOPMENT, USE FOR TESTING PURPOSES ONLY!**
 
 This project sets up sandboxed `systemd-nspawn` containers that integrate with the desktop like ordinary apps, showing their windows and sound normally, while the sandbox decides what they can reach. The main use case is running LLM agents and the GUI apps they use.
 

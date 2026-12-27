@@ -58,6 +58,8 @@ done
 start() {
   [[ -d $ROOT ]] || die "run '$0 create' first"
 
+  warn "TOOL IN EARLY DEVELOPMENT, USE FOR TESTING PURPOSES ONLY!"
+
   local args=(
     --machine="$NAME" --directory="$ROOT"
     --private-users=pick --private-users-ownership=auto   # root inside != root
