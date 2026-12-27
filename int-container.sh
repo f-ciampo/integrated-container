@@ -10,6 +10,7 @@
 #   sudo ./int-container.sh destroy                    remove box, profiles, rules
 # Env: NAME=box  WITH_GPU=1  WAYLAND_SOCK=wayland-N
 #      MIC_SOURCE=<node.name>  SECCTX_ENGINE=org.int-container
+#      WITH_PROXY=0
 set -euo pipefail
 
 NAME=${NAME:-box}
