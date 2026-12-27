@@ -1,0 +1,8 @@
+[package]
+name = "wl-sandbox-proxy"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[dependencies]
+wl-proxy = { version = "=0.1.5", features = ["all-protocols"] }
