@@ -40,6 +40,11 @@ start_wayland() {
 start_proxy() {
   local cmd dir=$sockdir/proxy
   cmd=("$PROF_BASE/proxy/bin/wl-sandbox-proxy" "$NAME" "$(IFS=,; echo "${WL_ALLOW[*]}")")
+  case ${ICON:-native} in
+    native) ;;
+    sandbox) cmd+=(security-high) ;;
+    *) die "ICON must be native or sandbox" ;;
+  esac
   # Build on first use, and again when the source or the wl-proxy version changes.
   diff -rq -x target "$SRC/wl-sandbox-proxy" "$PROF_BASE/proxy/src" &>/dev/null || build_proxy
 
