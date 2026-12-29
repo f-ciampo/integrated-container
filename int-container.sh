@@ -127,7 +127,8 @@ shell() {
   local leader
   leader=$(machinectl show "$NAME" -p Leader --value 2>/dev/null) || die "$NAME is not running"
   [[ -n $leader ]] || die "$NAME is not running"
-  exec nsenter -t "$leader" -a -r -w /usr/local/bin/enter "$@"
+  # Join the cgroup too: the box's device and network limits are attached to it.
+  exec nsenter -t "$leader" -a --join-cgroup -r -w /usr/local/bin/enter "$@"
 }
 
 destroy() {
