@@ -58,6 +58,10 @@ done
 
 start() {
   [[ -d $ROOT ]] || die "run '$0 create' first"
+  # Held until we exit; a second start would delete the running box's sockets.
+  local lock
+  exec {lock}>"/run/int-container-$NAME.lock"
+  flock -n "$lock" || die "$NAME is already running"
 
   warn "TOOL IN EARLY DEVELOPMENT, USE FOR TESTING PURPOSES ONLY!"
 
