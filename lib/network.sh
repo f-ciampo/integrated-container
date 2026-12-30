@@ -18,4 +18,10 @@ start_network() {
   printf 'nameserver %s\n' ${DNS:-9.9.9.9 149.112.112.112} >"$sockdir/resolv.conf"
   args+=(--property="IPAddressDeny=${LOCAL_NETS[*]}"
          --resolv-conf=off --bind-ro="$sockdir/resolv.conf:/etc/resolv.conf")
+
+  # The box can have the host's Nix daemon run builds that use the network, so filter
+  # it too (except systemd-resolved). Until reboot: other boxes may depend on it.
+  echo ">> blocking the local network for the host's Nix daemon until reboot"
+  systemctl set-property --runtime nix-daemon.service \
+    "IPAddressDeny=${LOCAL_NETS[*]}" IPAddressAllow=127.0.0.53
 }
