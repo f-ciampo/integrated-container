@@ -11,6 +11,7 @@
 # Env: NAME=box  WITH_GPU=1  WAYLAND_SOCK=wayland-N
 #      MIC_SOURCE=<node.name>  SECCTX_ENGINE=org.int-container
 #      WITH_PROXY=0  ICON=native|sandbox (with the proxy)
+#      NET=host|internet  DNS="9.9.9.9 149.112.112.112" (with NET=internet)
 set -euo pipefail
 
 NAME=${NAME:-box}
@@ -51,7 +52,7 @@ as_user_bg() {
   helper_pids+=($!)
 }
 
-for f in create wayland sound; do
+for f in create wayland sound network; do
   # shellcheck source=/dev/null
   source "$SRC/lib/$f.sh"
 done
@@ -88,6 +89,7 @@ start() {
 
   start_wayland
   start_sound
+  start_network
 
   if [[ ${WITH_GPU:-1} == 1 && -d /dev/dri ]]; then
     args+=(--bind=/dev/dri --property="DeviceAllow=char-drm rw")   # needs renderD* 0666
@@ -99,7 +101,7 @@ start() {
     if [[ $1 == -- ]]; then shift; break; fi
     extra+=("$1"); shift
   done
-  # Host network is shared (Nix needs it). Not exec: cleanup must run after.
+  # Not exec: cleanup must run after.
   systemd-nspawn "${args[@]}" "${extra[@]}" /usr/local/bin/enter "$@"
 }
 
