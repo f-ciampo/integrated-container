@@ -6,6 +6,7 @@
 #   sudo ./int-container.sh create                     build profiles + rootfs
 #   sudo ./int-container.sh start [nspawn opts] [-- cmd]  e.g. --bind=SRC:DST:idmap
 #   sudo ./int-container.sh shell [cmd]                second shell in running box
+#   sudo ./int-container.sh stop                       stop the running box
 #   sudo ./int-container.sh mic on|off|status          give/take the box a mic
 #   sudo ./int-container.sh destroy                    remove box, profiles, rules
 # Env: NAME=box  WITH_GPU=1  WAYLAND_SOCK=wayland-N
@@ -133,6 +134,11 @@ shell() {
   exec nsenter -t "$leader" -a --join-cgroup -r -w /usr/local/bin/enter "$@"
 }
 
+# nspawn's own shortcut (Ctrl-] three times) is hard to type on some keyboards.
+stop() {
+  machinectl poweroff "$NAME" 2>/dev/null || die "$NAME is not running"
+}
+
 destroy() {
   machinectl terminate "$NAME" 2>/dev/null || true
   rm -rf "$ROOT" "$PROF_BASE" "$PROF_USER"
@@ -144,7 +150,7 @@ destroy() {
 # ---------------------------------------------------------------------------
 cmd=${1:-}; shift || true
 case $cmd in
-  create|destroy) [[ $# -eq 0 ]] || die "'$cmd' takes no options (did you mean 'start $*'?)"; "$cmd" ;;
+  create|stop|destroy) [[ $# -eq 0 ]] || die "'$cmd' takes no options (did you mean 'start $*'?)"; "$cmd" ;;
   start|shell|mic) "$cmd" "$@" ;;
-  *) echo "usage: sudo $0 {create|start|shell|mic|destroy}" >&2; exit 1 ;;
+  *) echo "usage: sudo $0 {create|start|shell|stop|mic|destroy}" >&2; exit 1 ;;
 esac

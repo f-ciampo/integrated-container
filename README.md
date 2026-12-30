@@ -36,6 +36,7 @@ sudo NAME=box ./int-container.sh start --bind=$HOME/proj:/home/agent/proj:idmap
 sudo NAME=box WITH_PROXY=1 ./int-container.sh start   # don't rely on the compositor's filtering
 sudo NAME=box NET=internet ./int-container.sh start   # no access to this machine or the local network
 sudo NAME=box ./int-container.sh shell                # second shell
+sudo NAME=box ./int-container.sh stop                 # or press Ctrl-] three times in its terminal
 sudo NAME=box ./int-container.sh mic on|off|status    # give the container a mic, or take it away
 sudo NAME=box ./int-container.sh destroy
 ```
