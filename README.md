@@ -34,6 +34,7 @@ This means you can work side by side with the model as if it were installed on y
 sudo NAME=box ./int-container.sh create
 sudo NAME=box ./int-container.sh start --bind=$HOME/proj:/home/agent/proj:idmap
 sudo NAME=box WITH_PROXY=1 ./int-container.sh start   # don't rely on the compositor's filtering
+sudo NAME=box NET=internet ./int-container.sh start   # no access to this machine or the local network
 sudo NAME=box ./int-container.sh shell                # second shell
 sudo NAME=box ./int-container.sh mic on|off|status    # give the container a mic, or take it away
 sudo NAME=box ./int-container.sh destroy
@@ -47,7 +48,8 @@ sudo NAME=box ./int-container.sh destroy
 - **GUI:** The patched `wl-security-context` (in `wl-security-context/`, see `AUDIT.md`) creates a fresh Wayland socket with a security context attached. The compositor hides privileged protocols (screen capture, clipboard snooping, input injection) from clients of that socket.
 - **GUI proxy (optional):** `WITH_PROXY=1` adds `wl-sandbox-proxy` (built on [wl-proxy](https://github.com/mahkoh/wl-proxy)) on top. It only lets allowlisted protocols through and prefixes window titles with the container's name. `ICON=sandbox` also gives its windows a shield icon (`ICON=native` keeps their own). Only messages are proxied; window contents are never copied. The first use builds it.
 - **Sound:** `pw-container` creates a PipeWire socket whose clients carry a tag they can't change. A WirePlumber rule file for that tag hides everything except the container's own output and mic devices, and `start` refuses to run if that socket turns out to see anything else.
-- **Also passed through:** GPU (render node), host fonts (read-only), and the host network (shared).
+- **Network:** Shared with the host. `NET=internet` makes systemd block everything but the public internet, both for the container and for the host's Nix daemon, which could otherwise connect on its behalf. The container then uses a public DNS server (`DNS=...` to change it).
+- **Also passed through:** GPU (render node) and host fonts (read-only).
 
 ## Known limitations
 
@@ -55,6 +57,7 @@ sudo NAME=box ./int-container.sh destroy
 - Without the proxy, what the compositor hides is the compositor's choice. KWin, for example, leaves display settings and overlays available.
 - The proxy is a prototype and has not been audited. Apps that draw their own title bar (Firefox, GTK) only show the label in the taskbar and window switcher.
 - Native icons only show if the app sends its own image or the host has an icon by that name.
+- `NET=internet` has no IPv6 and can't reach local servers, even the container's own. It hides neither the host's network interfaces nor the addresses of devices it recently talked to. The Nix daemon stays filtered until reboot, and needs `systemd-resolved`.
 - Tested on a single Fedora/KDE desktop and on a headless PipeWire/sway test rig. Expect rough edges.
 
 ## License note
